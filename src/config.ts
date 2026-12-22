@@ -8,7 +8,7 @@ export interface TokenEntry {
 }
 
 function parseTokens(raw: string, ctx: z.RefinementCtx): TokenEntry[] {
-  const entries = raw
+  const entries = raw 
     .split(',')
     .map((part) => part.trim())
     .filter(Boolean)
