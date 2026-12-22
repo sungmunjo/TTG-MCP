@@ -1,0 +1,22 @@
+# 로컬 개발, 테스트용 DB. 운영 DB(RDS)와 같은 PostgreSQL 16
+name: ttg-mcp-dev
+services:
+  db:
+    image: postgres:16-alpine
+    ports:
+      - "127.0.0.1:55432:5432"
+    environment:
+      POSTGRES_DB: ttg_database
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: local-dev-only
+      MCP_DB_PASSWORD: local-dev-only
+    volumes:
+      - ./01-schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./02-role.sh:/docker-entrypoint-initdb.d/02-role.sh:ro
+      - ./03-seed.sql:/docker-entrypoint-initdb.d/03-seed.sql:ro
+      - ../sql:/sql:ro
+    healthcheck:
+      # 초기화 중에 뜨는 임시 서버는 TCP 를 열지 않으므로 -h 로 구분한다
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 1s
+      retries: 60
